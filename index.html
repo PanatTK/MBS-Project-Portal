@@ -1,0 +1,593 @@
+import React, { useState } from 'react';
+import { 
+  Calendar, MapPin, Users, Target, CheckCircle2, 
+  FileText, Lightbulb, AlertTriangle, TrendingUp, 
+  Image as ImageIcon, Lock, LogOut, Edit, Save, 
+  ChevronRight, ArrowLeft, BookOpen, ShieldCheck,
+  Banknote, Award
+} from 'lucide-react';
+
+// --- MOCK DATA ---
+const initialProjectData = {
+  name: "โครงการพัฒนาศักยภาพผู้นำนิสิตยุคดิจิทัล (MBS Smart Leaders 2025)",
+  activityTypes: ["กิจกรรมประเภทนิสิตสัมพันธ์และวิชาการ"],
+  smartMSU: ["S = Skills ทักษะด้านต่างๆในการใช้ชีวิต", "A = Active ความกระตือรือร้น ในการทำงานและการเรียนรู้ตลอดชีวิต", "T = Technology การรอบรู้เทคโนโลยีรวมถึงการใช้เทคโนโลยีอย่างสร้างสรรค์"],
+  devSkills: ["1.ทักษะชีวิตและสังคม(Life and social Skills)", "4) ทักษะดิจิทัล (Digital Literacy)"],
+  proactivePolicies: ["การส่งเสริมทักษะ ทักษะดิจิทัล", "การส่งเสริมทักษะชีวิตและสังคม ด้านส่งเสริมสุขภาพกาย/สุขภาพจิต"],
+  sdgs: ["4. การศึกษาที่เท่าเทียม (Quality Education)", "8. การจ้างงานที่มีคุณค่าและการเติบโตทางเศรษฐกิจ (Decent Work and Economic Growth)", "17. ความร่วมมือเพื่อการพัฒนาที่ยั่งยืน (Partnerships for the Goals)"],
+  rationale: "ในยุคดิจิทัลที่เทคโนโลยีมีการเปลี่ยนแปลงอย่างรวดเร็ว นิสิตจำเป็นต้องมีทักษะความเป็นผู้นำและการปรับตัว สโมสรนิสิตจึงจัดโครงการนี้เพื่อเตรียมความพร้อมให้นิสิตคณะการบัญชีและการจัดการสามารถก้าวสู่การทำงานในอนาคตได้อย่างมั่นใจ",
+  objectives: "1. เพื่อพัฒนากระบวนการคิดและทักษะความเป็นผู้นำ\n2. เพื่อสร้างเครือข่ายความร่วมมือระหว่างนิสิต\n3. เพื่อส่งเสริมการใช้เทคโนโลยีสารสนเทศอย่างสร้างสรรค์",
+  responsible: "ฝ่ายวิชาการและพัฒนานิสิต สโมสรนิสิตคณะการบัญชีและการจัดการ",
+  participants: "นิสิตคณะการบัญชีและการจัดการ ชั้นปีที่ 1-3 จำนวน 300 คน",
+  duration: "15 - 16 สิงหาคม 2568",
+  format: "การบรรยายพิเศษ, กิจกรรม Workshop เชิงปฏิบัติการ, และการระดมสมอง (Hackathon)",
+  location: "ห้องประชุม MBS ชั้น 1 อาคารคณะการบัญชีและการจัดการ",
+  outcomes: "นิสิตที่เข้าร่วมโครงการมีทักษะความเป็นผู้นำเพิ่มขึ้น และสามารถสร้างสรรค์โครงงานนวัตกรรมเบื้องต้นได้ 15 โครงงาน",
+  kpi: "ผู้เข้าร่วมโครงการไม่น้อยกว่าร้อยละ 80 มีความพึงพอใจในระดับมากที่สุด และผ่านเกณฑ์การประเมินทักษะ",
+  pastImprovements: "ปรับรูปแบบกิจกรรมจากปีที่แล้วที่เน้นบรรยาย มาเป็นรูปแบบ Workshop เพื่อให้นิสิตได้ลงมือปฏิบัติจริงมากขึ้น",
+  problems: "ระยะเวลาในการจัดกิจกรรม Workshop ค่อนข้างจำกัด ทำให้นิสิตบางกลุ่มทำผลงานไม่ทันตามกำหนดเวลา\nแนวทางแก้ไข: ในปีถัดไปจะเพิ่มเวลาสำหรับช่วง Workshop ให้มากขึ้น หรือลดสัดส่วนการบรรยายลง",
+  suggestions: "ควรมีการติดตามผล (Follow-up) นิสิตหลังจากจบโครงการไปแล้ว 3 เดือน เพื่อดูการนำทักษะไปใช้จริง",
+  budget: "ใช้งบประมาณทั้งสิ้น 45,000 บาท (ค่าวิทยากร, ค่าอาหารว่าง, ค่าวัสดุอุปกรณ์)",
+  images: [
+    "https://images.unsplash.com/photo-1540317580384-e5d43867caa6?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&q=80&w=800"
+  ],
+  evidence: "ลิงก์ Google Drive สรุปผลการประเมินโครงการ"
+};
+
+// --- CONSTANTS FOR CHECKBOXES ---
+const OPTIONS = {
+  activityTypes: [
+    "กิจกรรมประเภทกีฬา", "กิจกรรมประเภทศิลปวัฒนธรรม", 
+    "กิจกรรมประเภทบำเพ็ญประโยชน์", "กิจกรรมประเภทนิสิตสัมพันธ์และวิชาการ"
+  ],
+  smartMSU: [
+    "S = Skills ทักษะด้านต่างๆในการใช้ชีวิต",
+    "M = Moral คุณธรรมจริยธรรม ส่งเสริมวุฒิภาวะของการเป็นพลเมืองโลก",
+    "A = Active ความกระตือรือร้น ในการทำงานและการเรียนรู้ตลอดชีวิต",
+    "R = Responsibility ความรับผิดชอบต่อตนเองและสังคม",
+    "T = Technology การรอบรู้เทคโนโลยีรวมถึงการใช้เทคโนโลยีอย่างสร้างสรรค์"
+  ],
+  devSkills: [
+    "1.ทักษะชีวิตและสังคม(Life and social Skills)",
+    "2.จิตสาธารณะ (Public mind)",
+    "3.การบริหารการเงิน (Financial Skills)",
+    "4) ทักษะดิจิทัล (Digital Literacy)",
+    "5. ด้านอื่นๆ"
+  ],
+  proactivePolicies: [
+    "1. การส่งเสริมทักษะชีวิตและสังคม ด้านวินัยจราจร",
+    "2. การสร้างทักษะจิตสาธารณะ",
+    "3. การส่งเสริมทักษะการบริหารการเงิน",
+    "4. การส่งเสริมทักษะ ทักษะดิจิทัล",
+    "การส่งเสริมทักษะชีวิตและสังคม ด้านส่งเสริมสุขภาพกาย/สุขภาพจิต",
+    "การส่งเสริมทักษะชีวิตและสังคม ด้านทักษะภาษาอังกฤษ",
+    "การส่งเสริมทักษะดิจิทัล การรู้เท่าทันสื่อ/ภัยไซเบอร์"
+  ],
+  sdgs: [
+    "1. ขจัดความยากจน (No Poverty)", "2. ขจัดความหิวโหย (Zero Hunger)", "3. การมีสุขภาพและความเป็นอยู่ที่ดี (Good Health and well-being)",
+    "4. การศึกษาที่เท่าเทียม (Quality Education)", "5. ความเท่าเทียมทางเพศ (Gender Equality)", "6. การจัดการน้ำและสุขาภิบาล (Clean Water and Sanitation)",
+    "7. พลังงานสะอาด (Affordable and Clean Energy)", "8. การจ้างงานที่มีคุณค่าและการเติบโตทางเศรษฐกิจ (Decent Work and Economic Growth)",
+    "9. อุตสาหกรรม นวัตกรรมและโครงสร้างพื้นฐาน (Industry Innovation and Infrastructure)", "10. ลดความเหลื่อมล้ำ (Reduced Inequalities)",
+    "11. เมืองและถิ่นฐานมนุษย์ที่อย่างยั่งยืน (Sustainable Cities and Communities)", "12. แผนการบริโภคและการผลิตที่ยั่งยืน (Responsible Consumption and Production)",
+    "13. การรับมือการเปลี่ยนแปลงสภาพภูมิอากาศ (Climate Action)", "14. การใช้ประโยชน์จากมหาสมุทรและทรัพยากรทางทะเล (Life Below Water)",
+    "15. การใช้ประโยชน์จากระบบนิเวศทางบก (Life on Land)", "16. สังคมสงบสุข ยุติธรรม ไม่แบ่งแยก (Peace and Justice Strong Instiutions)",
+    "17. ความร่วมมือเพื่อการพัฒนาที่ยั่งยืน (Partnerships for the Goals)"
+  ]
+};
+
+export default function App() {
+  const [view, setView] = useState('public'); // 'public', 'login', 'admin'
+  const [projectData, setProjectData] = useState(initialProjectData);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Simple login handler
+  const handleLogin = (e) => {
+    e.preventDefault();
+    // ในระบบจริงต้องมีการตรวจสอบรหัสผ่าน
+    setIsAdmin(true);
+    setView('admin');
+  };
+
+  const handleLogout = () => {
+    setIsAdmin(false);
+    setView('public');
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+      {/* Navbar */}
+      <nav className="bg-blue-900 text-white shadow-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center cursor-pointer" onClick={() => setView('public')}>
+              <div className="bg-white p-1 rounded-full mr-3">
+                {/* Placeholder for Logo */}
+                <BookOpen className="w-8 h-8 text-blue-600" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold leading-tight">MBS Student Club</h1>
+                <p className="text-xs text-blue-200">สโมสรนิสิตคณะการบัญชีและการจัดการ</p>
+              </div>
+            </div>
+            <div>
+              {isAdmin ? (
+                <div className="flex items-center gap-4">
+                  <span className="text-sm bg-blue-800 px-3 py-1 rounded-full border border-blue-700">Admin Mode</span>
+                  <button onClick={() => setView('admin')} className="hover:text-blue-300 transition-colors flex items-center gap-1">
+                    <Edit className="w-4 h-4" /> จัดการข้อมูล
+                  </button>
+                  <button onClick={handleLogout} className="text-red-300 hover:text-red-100 transition-colors flex items-center gap-1 ml-4">
+                    <LogOut className="w-4 h-4" /> ออกจากระบบ
+                  </button>
+                </div>
+              ) : (
+                <button onClick={() => setView('login')} className="flex items-center gap-2 bg-blue-800 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors text-sm font-medium border border-blue-700">
+                  <Lock className="w-4 h-4" /> สำหรับผู้ดูแลระบบ
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content Area */}
+      <main className="pb-20">
+        {view === 'public' && <PublicView data={projectData} />}
+        {view === 'login' && <LoginView onLogin={handleLogin} onCancel={() => setView('public')} />}
+        {view === 'admin' && <AdminView data={projectData} setData={setProjectData} onViewPublic={() => setView('public')} />}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm border-t border-slate-800">
+        <p>© 2025 สโมสรนิสิตคณะการบัญชีและการจัดการ มหาวิทยาลัยมหาสารคาม</p>
+        <p className="mt-2">MBS Student Club Information System</p>
+      </footer>
+    </div>
+  );
+}
+
+// ==========================================
+// 1. PUBLIC VIEW (เหมือน E-commerce Product Page)
+// ==========================================
+function PublicView({ data }) {
+  return (
+    <div>
+      {/* Hero Section */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Image Gallery (Hero) */}
+            <div className="space-y-4">
+              <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-100 shadow-sm border border-slate-200 relative group">
+                <img src={data.images[0]} alt="Project Cover" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                  {data.activityTypes.map((type, idx) => (
+                    <span key={idx} className="bg-blue-600/90 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-full font-medium shadow-sm">
+                      {type}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              {data.images.length > 1 && (
+                <div className="grid grid-cols-3 gap-4">
+                  {data.images.slice(1).map((img, idx) => (
+                    <div key={idx} className="aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-pointer hover:border-blue-500 transition-colors">
+                      <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Main Info */}
+            <div>
+              <div className="inline-block bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold mb-4 border border-blue-100">
+                โครงการปีการศึกษา 2568
+              </div>
+              <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight mb-6">{data.name}</h1>
+              
+              <div className="space-y-4 mb-8">
+                <div className="flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-slate-500">ระยะเวลาดำเนินการ</p>
+                    <p className="font-medium text-slate-800">{data.duration}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-slate-500">สถานที่</p>
+                    <p className="font-medium text-slate-800">{data.location}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Users className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-slate-500">ผู้เข้าร่วมโครงการ</p>
+                    <p className="font-medium text-slate-800">{data.participants}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-slate-500">ผู้รับผิดชอบ</p>
+                    <p className="font-medium text-slate-800">{data.responsible}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content Sections */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Left Column: Details (2/3 width) */}
+          <div className="lg:col-span-2 space-y-8">
+            
+            <SectionCard icon={FileText} title="หลักการและเหตุผล" content={data.rationale} />
+            
+            <SectionCard icon={Target} title="วัตถุประสงค์" content={data.objectives} />
+            
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <CheckCircle2 className="w-6 h-6 text-blue-600" /> ลักษณะกิจกรรม/รูปแบบ
+              </h3>
+              <p className="text-slate-600 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl">{data.format}</p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-6">
+              <SectionCard icon={Award} title="ผลลัพธ์ที่เกิดขึ้น" content={data.outcomes} />
+              <SectionCard icon={TrendingUp} title="การบรรลุเป้าหมาย/ตัวชี้วัด" content={data.kpi} />
+            </div>
+
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold text-slate-900 border-b pb-4">การถอดบทเรียนและข้อเสนอแนะ</h3>
+              <SectionCard icon={Lightbulb} title="การปรับปรุงจากครั้งที่ผ่านมา" content={data.pastImprovements} bg="bg-emerald-50" iconColor="text-emerald-600" />
+              <SectionCard icon={AlertTriangle} title="อุปสรรค ปัญหา และแนวทางแก้ไข" content={data.problems} bg="bg-amber-50" iconColor="text-amber-600" />
+              <SectionCard icon={FileText} title="ข้อเสนอแนะสำหรับการจัดครั้งต่อไป" content={data.suggestions} bg="bg-blue-50" iconColor="text-blue-600" />
+            </div>
+
+          </div>
+
+          {/* Right Column: Tags & Specs (1/3 width) */}
+          <div className="space-y-6">
+            
+            {/* Specs Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-24">
+              <div className="bg-slate-900 text-white p-4">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <BookOpen className="w-5 h-5" /> ความเชื่อมโยงโครงการ
+                </h3>
+              </div>
+              
+              <div className="p-6 space-y-6 divide-y divide-slate-100">
+                
+                <TagGroup title="ค่านิยม SMART MSU" items={data.smartMSU} colorClass="bg-blue-100 text-blue-800 border-blue-200" />
+                <TagGroup title="ทักษะมาตรฐานพัฒนานิสิต" items={data.devSkills} colorClass="bg-indigo-100 text-indigo-800 border-indigo-200" />
+                <TagGroup title="นโยบายเชิงรุก 2568" items={data.proactivePolicies} colorClass="bg-violet-100 text-violet-800 border-violet-200" />
+                
+                <div className="pt-6">
+                  <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">เป้าหมายการพัฒนาที่ยั่งยืน (SDGs)</h4>
+                  <div className="flex flex-col gap-2">
+                    {data.sdgs.map((sdg, i) => (
+                      <div key={i} className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <img src={`https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-${sdg.split('.')[0].padStart(2, '0')}.jpg`} alt="SDG" className="w-8 h-8 rounded" onError={(e) => e.target.style.display='none'} />
+                        <span className="text-xs font-medium text-slate-700 leading-tight">{sdg}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Budget & Evidence Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+               <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                 <Banknote className="w-4 h-4" /> การใช้จ่ายงบประมาณ
+               </h4>
+               <p className="text-slate-700 text-sm">{data.budget}</p>
+               
+               <hr className="my-4 border-slate-100" />
+               
+               <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                 <FileText className="w-4 h-4" /> หลักฐานอื่นๆ ที่เกี่ยวข้อง
+               </h4>
+               <a href="#" className="inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-sm font-medium transition-colors">
+                 ดูเอกสารแนบ <ChevronRight className="w-4 h-4 ml-1" />
+               </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Components for Public View
+function SectionCard({ icon: Icon, title, content, bg = "bg-white", iconColor = "text-blue-600" }) {
+  if (!content) return null;
+  return (
+    <div className={`${bg} p-6 rounded-2xl shadow-sm border border-slate-200`}>
+      <h3 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+        <Icon className={`w-6 h-6 ${iconColor}`} /> {title}
+      </h3>
+      <p className="text-slate-600 leading-relaxed whitespace-pre-line">{content}</p>
+    </div>
+  );
+}
+
+function TagGroup({ title, items, colorClass }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="pt-6 first:pt-0 border-t-0">
+      <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">{title}</h4>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item, i) => (
+          <span key={i} className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium ${colorClass}`}>
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// 2. LOGIN VIEW
+// ==========================================
+function LoginView({ onLogin, onCancel }) {
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <div className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 mb-4">
+            <Lock className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900">Admin Login</h2>
+          <p className="text-slate-500 mt-2 text-sm">เข้าสู่ระบบเพื่อจัดการข้อมูลโครงการ (สำหรับเจ้าหน้าที่สโมสรนิสิต)</p>
+        </div>
+        
+        <form onSubmit={onLogin} className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+            <input 
+              type="email" 
+              required
+              placeholder="admin@mbs.msu.ac.th"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <input 
+              type="password" 
+              required
+              placeholder="••••••••"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+          <button 
+            type="submit" 
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md shadow-blue-500/30"
+          >
+            เข้าสู่ระบบ
+          </button>
+          <button 
+            type="button" 
+            onClick={onCancel}
+            className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl transition-colors mt-2"
+          >
+            กลับหน้าหลัก
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// 3. ADMIN VIEW (Form)
+// ==========================================
+function AdminView({ data, setData, onViewPublic }) {
+  const [formData, setFormData] = useState(data);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleCheckboxChange = (category, value) => {
+    setFormData(prev => {
+      const currentArray = prev[category];
+      if (currentArray.includes(value)) {
+        return { ...prev, [category]: currentArray.filter(item => item !== value) };
+      } else {
+        return { ...prev, [category]: [...currentArray, value] };
+      }
+    });
+  };
+
+  const handleSave = () => {
+    setData(formData);
+    alert('บันทึกข้อมูลเรียบร้อยแล้ว!');
+    onViewPublic();
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <button onClick={onViewPublic} className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-medium mb-2">
+            <ArrowLeft className="w-4 h-4" /> กลับหน้าแสดงผล
+          </button>
+          <h2 className="text-3xl font-bold text-slate-900">แก้ไขข้อมูลโครงการ</h2>
+        </div>
+        <button onClick={handleSave} className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-emerald-500/30 transition-transform active:scale-95">
+          <Save className="w-5 h-5" /> บันทึกข้อมูล
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        {/* Form Sections */}
+        <div className="p-8 space-y-10">
+          
+          {/* Section 1: Basic Info */}
+          <section>
+            <h3 className="text-xl font-bold text-blue-900 border-b border-slate-200 pb-3 mb-6">1. ข้อมูลพื้นฐาน</h3>
+            <div className="space-y-5">
+              <InputField label="ชื่อโครงการ" name="name" value={formData.name} onChange={handleChange} />
+              <div className="grid md:grid-cols-2 gap-5">
+                <InputField label="ผู้รับผิดชอบโครงการ" name="responsible" value={formData.responsible} onChange={handleChange} />
+                <InputField label="ระยะเวลาของกิจกรรม" name="duration" value={formData.duration} onChange={handleChange} />
+                <InputField label="สถานที่ดำเนินงาน" name="location" value={formData.location} onChange={handleChange} />
+                <InputField label="กลุ่มเป้าหมาย/ผู้เข้าร่วม" name="participants" value={formData.participants} onChange={handleChange} />
+              </div>
+            </div>
+          </section>
+
+          {/* Section 2: Details */}
+          <section>
+            <h3 className="text-xl font-bold text-blue-900 border-b border-slate-200 pb-3 mb-6">2. รายละเอียดเนื้อหา</h3>
+            <div className="space-y-5">
+              <TextAreaField label="หลักการและเหตุผล" name="rationale" value={formData.rationale} onChange={handleChange} rows={4} />
+              <TextAreaField label="วัตถุประสงค์" name="objectives" value={formData.objectives} onChange={handleChange} rows={3} />
+              <TextAreaField label="ลักษณะกิจกรรม/รูปแบบกิจกรรม" name="format" value={formData.format} onChange={handleChange} rows={2} />
+              <TextAreaField label="การใช้จ่ายงบประมาณ" name="budget" value={formData.budget} onChange={handleChange} rows={2} />
+            </div>
+          </section>
+
+          {/* Section 3: Connections (Checkboxes) */}
+          <section>
+            <h3 className="text-xl font-bold text-blue-900 border-b border-slate-200 pb-3 mb-6">3. ความเชื่อมโยงโครงการ</h3>
+            <div className="space-y-8 bg-slate-50 p-6 rounded-xl border border-slate-200">
+              
+              <CheckboxGroup 
+                label="3.1 ประเภทกิจกรรม" 
+                options={OPTIONS.activityTypes} 
+                selected={formData.activityTypes} 
+                onChange={(val) => handleCheckboxChange('activityTypes', val)} 
+              />
+              
+              <CheckboxGroup 
+                label="3.2 ความเชื่อมโยงกับค่านิยม (SMART MSU)" 
+                options={OPTIONS.smartMSU} 
+                selected={formData.smartMSU} 
+                onChange={(val) => handleCheckboxChange('smartMSU', val)} 
+              />
+              
+              <CheckboxGroup 
+                label="3.3 ทักษะตามมาตรฐานการพัฒนานิสิต" 
+                options={OPTIONS.devSkills} 
+                selected={formData.devSkills} 
+                onChange={(val) => handleCheckboxChange('devSkills', val)} 
+              />
+
+              <CheckboxGroup 
+                label="3.4 นโยบายเชิงรุก ด้านการพัฒนานิสิต (ปี 2568)" 
+                options={OPTIONS.proactivePolicies} 
+                selected={formData.proactivePolicies} 
+                onChange={(val) => handleCheckboxChange('proactivePolicies', val)} 
+              />
+
+              <CheckboxGroup 
+                label="3.5 เป้าหมายการพัฒนาที่ยั่งยืน (SDGs)" 
+                options={OPTIONS.sdgs} 
+                selected={formData.sdgs} 
+                onChange={(val) => handleCheckboxChange('sdgs', val)} 
+                columns="md:grid-cols-2"
+              />
+
+            </div>
+          </section>
+
+          {/* Section 4: Evaluation */}
+          <section>
+            <h3 className="text-xl font-bold text-blue-900 border-b border-slate-200 pb-3 mb-6">4. การประเมินผลและถอดบทเรียน</h3>
+            <div className="space-y-5">
+              <TextAreaField label="ผลลัพธ์ที่เกิดกับนิสิต/ผู้ดำเนินโครงการ/ผู้เข้าร่วม" name="outcomes" value={formData.outcomes} onChange={handleChange} rows={3} />
+              <TextAreaField label="การบรรลุเป้าหมาย/ตัวชี้วัด" name="kpi" value={formData.kpi} onChange={handleChange} rows={2} />
+              <TextAreaField label="การนำข้อมูลจากการจัดกิจกรรมครั้งที่ผ่านมา มาปรับปรุงแก้ไข (ถ้ามี)" name="pastImprovements" value={formData.pastImprovements} onChange={handleChange} rows={2} />
+              <TextAreaField label="อุปสรรค ปัญหา และข้อแนวทางแก้ไข" name="problems" value={formData.problems} onChange={handleChange} rows={3} />
+              <TextAreaField label="ข้อเสนอแนะ" name="suggestions" value={formData.suggestions} onChange={handleChange} rows={2} />
+            </div>
+          </section>
+
+        </div>
+        
+        {/* Sticky Footer Save Button */}
+        <div className="bg-slate-50 p-6 border-t border-slate-200 flex justify-end sticky bottom-0 z-10">
+          <button onClick={handleSave} className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg transition-transform active:scale-95">
+            <Save className="w-5 h-5" /> บันทึกและเผยแพร่ข้อมูล
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Helper Form Components
+function InputField({ label, name, value, onChange }) {
+  return (
+    <div>
+      <label className="block text-sm font-bold text-slate-700 mb-1.5">{label}</label>
+      <input 
+        type="text" 
+        name={name} 
+        value={value} 
+        onChange={onChange}
+        className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white"
+      />
+    </div>
+  );
+}
+
+function TextAreaField({ label, name, value, onChange, rows = 3 }) {
+  return (
+    <div>
+      <label className="block text-sm font-bold text-slate-700 mb-1.5">{label}</label>
+      <textarea 
+        name={name} 
+        value={value} 
+        onChange={onChange}
+        rows={rows}
+        className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white resize-y"
+      />
+    </div>
+  );
+}
+
+function CheckboxGroup({ label, options, selected, onChange, columns = "sm:grid-cols-2 md:grid-cols-3" }) {
+  return (
+    <div>
+      <label className="block text-md font-bold text-slate-800 mb-3">{label}</label>
+      <div className={`grid gap-3 ${columns}`}>
+        {options.map((option, idx) => {
+          const isChecked = selected.includes(option);
+          return (
+            <label key={idx} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-blue-50 border-blue-300 shadow-sm' : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50'}`}>
+              <div className="mt-0.5 relative flex items-center justify-center">
+                <input 
+                  type="checkbox" 
+                  className="peer appearance-none w-5 h-5 border-2 border-slate-300 rounded focus:ring-2 focus:ring-blue-500 checked:bg-blue-600 checked:border-blue-600 transition-colors cursor-pointer"
+                  checked={isChecked}
+                  onChange={() => onChange(option)}
+                />
+                <CheckCircle2 className="w-4 h-4 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity" />
+              </div>
+              <span className={`text-sm leading-tight ${isChecked ? 'font-medium text-blue-900' : 'text-slate-600'}`}>
+                {option}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
